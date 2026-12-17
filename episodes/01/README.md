@@ -4,7 +4,7 @@
 
 [Download the interactive slideshow](https://github.com/paulatwilson/my-life-in-8-bits-and-pieces/releases/download/ep01-first-boot/slides.html) and open it in your browser. Use the left and right arrow keys to move between slides and advance the diagrams.
 
-[Build and run GS/OS 64 on macOS](code/README.md) · [Browse the Episode 1 snapshot](https://github.com/paulatwilson/my-life-in-8-bits-and-pieces/tree/ep01-first-boot/episodes/01/code)
+[Build and run GS/OS 64](code/README.md) · [Browse the Episode 1 snapshot](https://github.com/paulatwilson/my-life-in-8-bits-and-pieces/tree/ep01-first-boot/episodes/01/code)
 
 ## Code milestones
 
