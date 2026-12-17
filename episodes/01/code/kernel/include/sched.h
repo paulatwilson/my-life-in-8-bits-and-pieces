@@ -1,4 +1,4 @@
-/* GS/OS 64 tasks and scheduler (step 5). */
+/* GS/OS 64 tasks and scheduler (Episode 1, step 6). */
 #ifndef SCHED_H
 #define SCHED_H
 

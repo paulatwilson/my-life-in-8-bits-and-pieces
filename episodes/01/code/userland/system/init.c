@@ -87,7 +87,8 @@ int main(int argc, char **argv)
     add("login", login);
     struct service *the_login = &services[count - 1];
 
-    /* Keep everything running. */
+    /* Take periodic snapshots of the task list. A service that has
+     * disappeared can be restarted using the saved path. */
     for (;;) {
         gs_sleep(500);
         struct gs_task_info list[32];

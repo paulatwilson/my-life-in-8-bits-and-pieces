@@ -60,6 +60,8 @@ void kmain(void)
 
     kprintf("  Board: %s, running at EL%u\n\n", hal_board_name(), arch_current_el());
 
+    /* Install exception handlers before enabling interrupts. Set up the
+     * memory map and allocator before other subsystems request pages. */
     exceptions_init();
     ok("Exception vectors");
 
@@ -79,6 +81,7 @@ void kmain(void)
     timer_init();
     kprintf("  " C_GREEN "ok" C_RESET "  Heartbeat: %u ticks a second\n", TICKS_PER_SECOND);
 
+    /* The session task can only load init once the system disk is mounted. */
     files_start();
     if (files_mounted())
         task_create("Session", session_task);

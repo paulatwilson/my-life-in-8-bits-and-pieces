@@ -13,6 +13,8 @@ struct lock {
 static inline void lock_take(struct lock *l)
 {
     for (;;) {
+        /* On this single-core system, masking interrupts keeps the check
+         * and the assignment together across task switches. */
         u64 flags = irq_save();
         if (!l->held) {
             l->held = 1;

@@ -23,6 +23,8 @@ void hal_console_init(void)
     /* QEMU's PL011 works straight away. Real hardware will set baud here. */
 }
 
+/* Wait for space in the UART transmit buffer before writing a byte.
+ * QEMU connects this UART to the host terminal. */
 void hal_console_putc(char c)
 {
     if (c == '\n')

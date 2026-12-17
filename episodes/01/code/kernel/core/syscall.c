@@ -98,6 +98,8 @@ static i64 sys_open(struct process *p, u64 path_u, u64 mode, u64 type_u)
     if (mode != GS_OPEN_READ && mode != GS_OPEN_WRITE)
         return GS_ERR_BAD_CALL;
 
+    /* The first handles belong to the console. A file descriptor is an
+     * index into the calling program's own table of open handles. */
     int fd = -1;
     for (int i = 3; i < MAX_FILES; i++)
         if (p->files[i].kind == FD_NONE) { fd = i; break; }
@@ -174,6 +176,8 @@ void files_close_all(struct process *p)
             file_close(p, i);
 }
 
+/* Accumulate writes in RAM until close provides the complete file size.
+ * GSFS can then look for a single run big enough to hold the file. */
 static i64 file_write(struct open_file *of, u64 buf, u64 len)
 {
     if (of->mode != GS_OPEN_WRITE)
@@ -200,6 +204,8 @@ static i64 file_write(struct open_file *of, u64 buf, u64 len)
     return (i64)len;
 }
 
+/* Read from the position kept for this handle. Advance it only by the
+ * number of bytes actually returned so the next read continues there. */
 static i64 file_read(struct open_file *of, u64 buf, u64 len)
 {
     if (of->mode != GS_OPEN_READ || of->kind != FD_FILE)

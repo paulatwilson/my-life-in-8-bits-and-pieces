@@ -93,6 +93,8 @@ int main(int argc, char **argv)
                "Name", "Type", "Size", "Modified", "Owner", "Group", "Access");
 
     int count = 0;
+    /* The folder handle remembers the current slot between calls. Each
+     * successful read returns one entry for the listing. */
     while (gs_read_folder(fd, &info) == 1) {
         if ((info.flags & GS_FLAG_INVISIBLE) && !all)
             continue;

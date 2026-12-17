@@ -56,6 +56,8 @@
     eret
 .endm
 
+// ARM gives each kind of exception a 128-byte slot in this table.
+// Each slot branches to a handler that can save state and call C.
 .macro VECTOR handler
 .balign 0x80
     b       \handler

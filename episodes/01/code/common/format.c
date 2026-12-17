@@ -24,6 +24,8 @@ static void out_padded(void (*put)(char, void *), void *ctx, const char *s, usiz
             put(' ', ctx);
 }
 
+/* Remainders produce digits from right to left. Reverse them before
+ * sending the result to the formatter. */
 static usize to_text(char *buf, u64 v, unsigned base)
 {
     char tmp[24];
@@ -38,6 +40,8 @@ static usize to_text(char *buf, u64 v, unsigned base)
     return n;
 }
 
+/* Pass ordinary characters through to put(). After a percent sign,
+ * read the options and format the corresponding argument. */
 void vformat(void (*put)(char c, void *ctx), void *ctx, const char *fmt, va_list ap)
 {
     for (; *fmt; fmt++) {

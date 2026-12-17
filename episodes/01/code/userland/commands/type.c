@@ -16,6 +16,8 @@ int main(int argc, char **argv)
             status = 1;
             continue;
         }
+        /* Read a chunk and send it straight to standard output. An empty
+         * read means the end of the file. */
         char buf[1024];
         i64 n;
         while ((n = gs_read(fd, buf, sizeof(buf))) > 0)

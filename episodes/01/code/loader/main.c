@@ -49,6 +49,8 @@ void loader_main(void)
     hal_console_init();
     kprintf("\n  " C_GREY "GS/OS 64 boot loader" C_RESET "\n");
 
+    /* The loader and kernel use the same block device and GSFS code.
+     * The loader needs only enough filesystem support to read System/kernel. */
     struct block_device *disk = virtio_blk_init();
     if (!disk)
         fail("no disk found");

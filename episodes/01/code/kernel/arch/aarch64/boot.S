@@ -42,6 +42,7 @@ _start:
     str     xzr, [x0], #8
     b       4b
 
+// The stack is ready and static storage is initialised. Now enter C.
 5:  bl      kmain
 6:  wfe
     b       6b

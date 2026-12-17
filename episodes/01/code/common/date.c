@@ -17,6 +17,8 @@ void date_from_seconds(u64 secs, struct date_time *out)
     out->minute = (int)(rest % 3600 / 60);
     out->second = (int)(rest % 60);
 
+    /* Count whole calendar years from the epoch, accounting for leap days.
+     * The remaining days are the offset into the year we are looking for. */
     int y = 1970;
     while (days >= (u64)(leap(y) ? 366 : 365)) {
         days -= leap(y) ? 366 : 365;

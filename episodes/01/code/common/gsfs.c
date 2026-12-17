@@ -61,6 +61,8 @@ static int bmap_flush(struct gsfs *fs)
     return write_blocks(fs, fs->sb.bitmap_start + (u64)fs->bmap_index, 1, fs->bmap);
 }
 
+/* Keep one block of the free-space bitmap in memory. Flush changes
+ * before using the buffer for a different part of the bitmap. */
 static int bmap_load(struct gsfs *fs, u64 block)
 {
     i64 idx = (i64)(block / BITS_PER_BLOCK);
@@ -180,6 +182,8 @@ static void iter_start(struct run_iter *it, const struct gsfs_fork *f)
 /* 1 = got a run, 0 = no more, < 0 = error */
 static int run_next(struct gsfs *fs, struct run_iter *it, struct gsfs_extent *out)
 {
+    /* Read the runs stored in the file entry first, then follow any
+     * overflow blocks that hold the rest of the list. */
     if (it->i < it->f->extent_count) {
         *out = it->f->extents[it->i++];
         return 1;
@@ -506,6 +510,8 @@ int gsfs_format(struct gsfs *fs, struct block_device *dev, const char *name, u64
     return commit(fs);
 }
 
+/* Mounting reads the volume header into memory. Check its signature
+ * and format so later operations can interpret the disk correctly. */
 int gsfs_mount(struct gsfs *fs, struct block_device *dev, u64 (*clock)(void))
 {
     memset(fs, 0, sizeof(*fs));
@@ -724,6 +730,8 @@ i64 gsfs_read(struct gsfs *fs, const struct gsfs_node *node, int fork,
     if (len > f->size - offset)
         len = f->size - offset;
 
+    /* These block numbers are positions within the fork. Each run maps
+     * a consecutive range of those positions to actual blocks on disk. */
     u64 first_b = offset / GSFS_BLOCK_SIZE;
     u64 last_b = (offset + len - 1) / GSFS_BLOCK_SIZE;
     u8 *out = buf;

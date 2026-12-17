@@ -126,6 +126,8 @@ struct gsfs_super {
     struct gsfs_entry root;                         /* the volume's root folder */
 };
 
+/* These structures are read from and written to disk. Check their sizes
+ * at build time so a layout change cannot silently alter the format. */
 _Static_assert(sizeof(struct gsfs_fork) == 88, "fork size");
 _Static_assert(sizeof(struct gsfs_entry) == GSFS_ENTRY_SIZE, "entry size");
 _Static_assert(sizeof(struct gsfs_super) == 1024, "super size");

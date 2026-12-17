@@ -13,6 +13,8 @@ static bool folder_wasteful(const struct gs_file_info *f)
     return f->blocks > 1 && needed * 2 <= f->blocks;
 }
 
+/* Visit each folder's entries. Descend into child folders and use the
+ * defragmentation system call on files that meet the requested limits. */
 static void walk(const char *path, const struct hk_options *opt, struct hk_report *r, int depth)
 {
     int fd = gs_open(path, GS_OPEN_READ, NULL);

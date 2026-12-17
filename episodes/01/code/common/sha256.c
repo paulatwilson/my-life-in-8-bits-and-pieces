@@ -15,6 +15,8 @@ static const u32 K[64] = {
 
 #define ROR(x, n) (((x) >> (n)) | ((x) << (32 - (n))))
 
+/* Expand one 64-byte block into the words used by the round function.
+ * Fold the final working values into the running digest state. */
 static void compress(struct sha256 *s, const u8 *p)
 {
     u32 w[64];
@@ -62,6 +64,8 @@ void sha256_add(struct sha256 *s, const void *data, usize len)
 
 void sha256_finish(struct sha256 *s, u8 out[32])
 {
+    /* The final block records the original message length in bits.
+     * Capture it before adding the padding bytes. */
     u64 bits = s->length * 8;
     u8 pad = 0x80;
     sha256_add(s, &pad, 1);

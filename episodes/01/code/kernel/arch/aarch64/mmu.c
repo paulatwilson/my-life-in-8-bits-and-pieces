@@ -37,6 +37,8 @@ void mmu_init(void)
     kernel_l1[0] = 0x00000000UL | DESC_BLOCK | ATTR(MAIR_DEVICE) | AP_KERNEL | AF | PXN | UXN;
     kernel_l1[1] = 0x40000000UL | DESC_BLOCK | ATTR(MAIR_NORMAL) | AP_KERNEL | SH_INNER | AF | UXN;
 
+    /* The attributes in the table above refer to entries in MAIR_EL1.
+     * Device registers use device accesses. Normal RAM can use the cache. */
     write_sysreg(mair_el1, (0x00UL << (8 * MAIR_DEVICE)) |   /* Device nGnRnE */
                            (0xFFUL << (8 * MAIR_NORMAL)));   /* Normal, write-back */
 
@@ -73,6 +75,8 @@ u64 *mmu_kernel_space(void)
     return kernel_l1;
 }
 
+/* Point the CPU at the next address space and invalidate its cached
+ * translations so the new task sees its own pages at user addresses. */
 void mmu_switch(u64 *space)
 {
     dsb();
@@ -107,6 +111,8 @@ static u64 *next_table(u64 *entry, bool create)
     return t;
 }
 
+/* Each level uses nine bits of the virtual address to pick a table
+ * entry. The low 12 bits select a byte within the final 4 KB page. */
 static u64 *page_entry(u64 *space, u64 va, bool create)
 {
     u64 *l2 = next_table(&space[(va >> 30) & 511], create);
@@ -133,6 +139,8 @@ int mmu_map(u64 *space, u64 va, u64 pa, u32 flags)
     return 0;
 }
 
+/* Translate a user address for the kernel. Return zero for an unmapped
+ * address or for a write request to a read-only page. */
 u64 mmu_lookup(u64 *space, u64 va, bool want_write)
 {
     if (va < USER_BASE || va >= USER_END)

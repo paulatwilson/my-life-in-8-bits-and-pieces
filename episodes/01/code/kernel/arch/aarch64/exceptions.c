@@ -36,6 +36,8 @@ static void panic_frame(const char *what, struct frame *f)
         wfi();
 }
 
+/* A synchronous exception follows an instruction. The syndrome register
+ * says whether it was a deliberate svc instruction or a CPU fault. */
 struct frame *sync_handler(struct frame *f)
 {
     u64 esr = read_sysreg(esr_el1);
@@ -64,6 +66,8 @@ struct frame *irq_handler(struct frame *f)
 {
     u32 irq = hal_irq_ack();
 
+    /* Rearm the timer and tell the interrupt controller it has been
+     * handled. The scheduler then chooses which task will resume. */
     if (irq == hal_timer_irq()) {
         timer_tick();
         hal_irq_eoi(irq);

@@ -67,6 +67,8 @@ static void refresh_data(void)
 
     struct gs_system_info si;
     gs_system(&si);
+    /* The counters accumulate since boot. Compare them with the last refresh
+     * to estimate CPU use during the interval shown on screen. */
     u64 span = si.ticks - last_total;
     if (last_total && span) {
         cpu_percent = 100 - (si.idle_ticks - last_idle) * 100 / span;
@@ -201,6 +203,8 @@ int main(int argc, char **argv)
 
     for (;;) {
         gs_wait_hotkey();
+        /* Claim the console while the menu is visible. The terminal's alternate
+         * screen lets the shell display return when the menu closes. */
         if (gs_console(GS_CONSOLE_GRAB) != GS_OK)
             continue;
         print(ALT_SCREEN_ON);

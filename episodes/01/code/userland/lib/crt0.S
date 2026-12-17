@@ -6,5 +6,6 @@
 .global _start
 _start:
     bl      main
+    // main returns its status in x0. That is also the first argument to gs_exit.
     bl      gs_exit
 1:  b       1b

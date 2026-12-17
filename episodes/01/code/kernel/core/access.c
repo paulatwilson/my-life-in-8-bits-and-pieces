@@ -23,6 +23,8 @@ bool may(const struct process *p, const struct gsfs_entry *e, int want)
 {
     if (is_admin(p))
         return true;
+    /* Pick the permission bits that apply to this caller. Every requested
+     * bit must be present in that set for the check to succeed. */
     u32 letters;
     if (e->owner == p->uid)
         letters = (e->permissions >> GS_PERM_OWNER_SHIFT) & GS_PERM_ALL;

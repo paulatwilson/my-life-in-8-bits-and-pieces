@@ -1,4 +1,4 @@
-/* GS/OS 64 disk driver (step 6): virtio block device.
+/* GS/OS 64 disk driver (Episode 1, step 7): virtio block device.
  * virtio is the standard way virtual machines offer hardware. QEMU's
  * virt board has 32 virtio slots; we look for the first disk.
  *
@@ -84,17 +84,23 @@ static int request(u32 type, u64 sector, u32 count, void *buf)
     req.sector = sector;
     req_status = 0xff;
 
+    /* Link the request header to the data buffer and completion status.
+     * DESC_WRITE marks the buffers that the device may write into. */
     desc[0] = (struct vq_desc){ (u64)&req, sizeof(req), DESC_NEXT, 1 };
     desc[1] = (struct vq_desc){ (u64)buf, count * SECTOR_SIZE,
                                 (u16)(DESC_NEXT | (type == REQ_READ ? DESC_WRITE : 0)), 2 };
     desc[2] = (struct vq_desc){ (u64)&req_status, 1, DESC_WRITE, 0 };
 
+    /* Publish the descriptor chain before telling the device it is ready.
+     * The memory barriers keep those writes visible in the required order. */
     avail.ring[avail.idx % QSIZE] = 0;
     dsb();
     avail.idx++;
     dsb();
     REG(VIRTIO_QUEUE_NOTIFY) = 0;
 
+    /* QEMU advances the used index once it has completed the request.
+     * Read it as volatile because the device updates it outside this code. */
     while (*(volatile u16 *)&used.idx == last_used)
         ;
     last_used++;

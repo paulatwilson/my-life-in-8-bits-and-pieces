@@ -38,12 +38,12 @@ Open **Ubuntu** from the Start menu and finish setting up your Ubuntu user if pr
 Get the Episode 1 snapshot and run it:
 
 ```sh
-git clone --branch ep01-first-boot https://github.com/paulatwilson/my-life-in-8-bits-and-pieces.git
+git clone --branch ep01-commented https://github.com/paulatwilson/my-life-in-8-bits-and-pieces.git
 cd my-life-in-8-bits-and-pieces/episodes/01/code
 make run
 ```
 
-You can also [download the snapshot as a ZIP](https://github.com/paulatwilson/my-life-in-8-bits-and-pieces/archive/refs/tags/ep01-first-boot.zip). Unzip it, open your terminal in its `episodes/01/code` folder, and run `make run`.
+You can also [download the snapshot as a ZIP](https://github.com/paulatwilson/my-life-in-8-bits-and-pieces/archive/refs/tags/ep01-commented.zip). Unzip it, open your terminal in its `episodes/01/code` folder, and run `make run`.
 
 QEMU emulates a 64-bit ARM computer. The first build creates a local disk image called `hard-disk.img`. GS/OS 64 keeps the account and files you create in that image between runs.
 
@@ -54,6 +54,13 @@ QEMU emulates a 64-bit ARM computer. The first build creates a local disk image 
 3. At the GS/OS 64 prompt, type `help` to see the commands. Try `type "/Hard Disk/Read Me"` to read the welcome file at the root of the disk. You can use `create "Old Ideas"` to make a folder and `cat` to see it in the directory listing.
 4. To exit QEMU, press Control-A, release both keys, then press X.
 
-## Find your way around the code
+## Read the code
 
-Start with [the boot loader](loader/main.c). It reads `System/kernel` from the disk and loads it into memory. Follow [the assembly entry point](kernel/arch/aarch64/boot.S) to [the C kernel entry point](kernel/core/main.c), where the kernel sets up the machine and starts the first program. The [Episode 1 page](../README.md#code-milestones) links the rest of the code to the steps in the video.
+The [Episode 1 page](../README.md#code-milestones) links the code to the steps in the video. To see how those pieces work together, follow `type "/Hard Disk/Read Me"` from the keyboard to the disk.
+
+1. [The shell](userland/system/shell.c) splits what you typed into a command and its arguments. It starts the command and waits for it to finish.
+2. [The type command](userland/commands/type.c) opens the file and asks [libgs](userland/lib/gs.c) to read a chunk. Libgs runs the ARM `svc` instruction to hand the request to the kernel.
+3. [The system call handler](kernel/core/syscall.c) checks the file handle and the program's memory. [GSFS](common/gsfs.c) finds the blocks that hold the requested bytes. The [virtio disk driver](common/virtio_blk.c) asks QEMU to read them.
+4. The kernel returns the byte count to the command. The command writes those bytes to the console and repeats until it reaches the end of the file.
+
+For the boot sequence, start with [the loader](loader/main.c). Follow it into [the kernel entry in assembly](kernel/arch/aarch64/boot.S) and then [the kernel startup in C](kernel/core/main.c).

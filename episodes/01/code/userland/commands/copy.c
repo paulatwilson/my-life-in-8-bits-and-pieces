@@ -44,6 +44,8 @@ int main(int argc, char **argv)
         if (gs_write(out, buf, (u64)n) != n)
             break;
     gs_close(in);
+    /* Closing the destination commits the buffered contents. Check the
+     * result because the disk can run out of space at this point. */
     err = gs_close(out);
     if (n < 0 || err) {
         printf(C_RED "copy: %s" C_RESET "\n", gs_error_text(n < 0 ? (int)n : err));

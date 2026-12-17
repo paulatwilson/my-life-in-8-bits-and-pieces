@@ -13,6 +13,8 @@ static inline i64 call4(u64 n, u64 a0, u64 a1, u64 a2, u64 a3)
     register u64 x1 __asm__("x1") = a1;
     register u64 x2 __asm__("x2") = a2;
     register u64 x3 __asm__("x3") = a3;
+    /* svc takes the CPU into the kernel. When execution resumes here,
+     * x0 holds the return value written by the system call dispatcher. */
     __asm__ volatile("svc #0" : "+r"(x0) : "r"(x8), "r"(x1), "r"(x2), "r"(x3) : "memory");
     return (i64)x0;
 }
@@ -136,6 +138,8 @@ struct out_buf {
     int total;
 };
 
+/* The formatter emits one character at a time. Buffer that output so
+ * printf can send several characters in one write system call. */
 static void flush(struct out_buf *o)
 {
     if (o->len)

@@ -38,6 +38,8 @@ _start:
 // Jump to the kernel: x0 = entry address. Never returns.
 .global loader_jump
 loader_jump:
+    // The loader just wrote the kernel into RAM. Invalidate cached instructions
+    // so the CPU fetches the newly loaded instructions when it jumps there.
     ic      iallu
     dsb     sy
     isb

@@ -96,6 +96,8 @@ int path_resolve(struct process *p, const char *in, char *out)
 
 /* ---- Program memory ---- */
 
+/* A program passes virtual addresses to the kernel. Check each page
+ * touched by the buffer, including write permission when needed. */
 bool user_range_ok(struct process *p, u64 addr, u64 len, bool write)
 {
     if (!p || addr < USER_BASE || addr + len < addr || addr + len > USER_END)
@@ -221,6 +223,8 @@ static int find_program(struct process *parent, struct gsfs *fs, const char *pat
     return GS_ERR_NOT_PROGRAM;
 }
 
+/* ELF program headers describe which parts of the file become memory.
+ * Allocate and map those pages, then copy in the bytes from the file. */
 static int load_segments(u64 *space, const u8 *image, u64 size)
 {
     const struct elf64_header *eh = (const void *)image;
@@ -315,6 +319,8 @@ int process_spawn_as(struct process *parent, const char *path, int argc, const c
         goto fail;
     u64 entry = ((struct elf64_header *)image)->entry;
 
+    /* Reserve writable pages at the top of the user address range.
+     * The stack starts at that top address and grows down. */
     for (u64 i = 1; i <= STACK_PAGES; i++) {
         void *page = page_alloc(1);
         if (!page || mmu_map(space, USER_END - i * PAGE_SIZE, (u64)page, MAP_WRITE)) {
@@ -370,6 +376,8 @@ int process_spawn_as(struct process *parent, const char *path, int argc, const c
         p->uid = prog.e.owner;
         p->gid = prog.e.group;
     }
+    /* Give the new program its standard input and output handles.
+     * Standard error uses the console as well. */
     for (int i = 0; i < 3; i++)
         p->files[i].kind = FD_CONSOLE;
 

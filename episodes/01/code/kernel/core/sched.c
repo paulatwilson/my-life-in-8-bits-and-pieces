@@ -1,4 +1,4 @@
-/* GS/OS 64 scheduler (step 5): preemptive multitasking.
+/* GS/OS 64 scheduler (Episode 1, step 6): preemptive multitasking.
  *
  * Every heartbeat (100 times a second) the timer interrupts whatever is
  * running. The interrupt saves that task's CPU state, and the scheduler
@@ -90,6 +90,8 @@ int task_create(const char *name, task_entry entry)
     return t->id;
 }
 
+/* Build the first saved frame as if a user program had been interrupted
+ * just before its entry point. Returning to it starts the program in EL0. */
 int task_create_user(const char *name, u64 entry, u64 user_sp, u64 arg0, u64 arg1,
                      u64 *space, struct process *proc)
 {
@@ -178,6 +180,8 @@ struct frame *sched_exit_current(struct frame *f)
     return sched_switch(f);
 }
 
+/* Check sleeping tasks against the new tick count before picking a
+ * runnable task. Release finished stacks once execution has left them. */
 struct frame *sched_tick(struct frame *f)
 {
     u64 now = timer_ticks();

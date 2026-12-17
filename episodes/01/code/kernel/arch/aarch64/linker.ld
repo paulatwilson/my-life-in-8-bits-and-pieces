@@ -27,5 +27,7 @@ SECTIONS
     }
 
     . = ALIGN(4096);
+    /* The page allocator uses this page-aligned address to reserve the
+     * kernel and the memory below it. */
     __kernel_end = .;
 }

@@ -24,6 +24,8 @@ struct open_file {
     u64 buf_pages;
 };
 
+/* Per-program state. Each user task points to this record. The task
+ * itself holds the saved registers and kernel stack. */
 struct process {
     u64 *space;
     char prefix[PATH_LEN];         /* current folder */

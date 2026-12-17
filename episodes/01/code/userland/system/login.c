@@ -161,6 +161,8 @@ static void session(struct account *a, int index, int count)
     account_make_home(a);       /* adds any standard folders it's missing */
     struct gs_file_info info;
 
+    /* Login can start programs under the authenticated user's identity.
+     * The kernel uses these details for file permissions and the home folder. */
     struct gs_identity who;
     memset(&who, 0, sizeof(who));
     who.uid = a->uid;
@@ -207,6 +209,8 @@ int main(int argc, char **argv)
     (void)argv;
 
     for (;;) {
+        /* A fresh disk has no account file. Setup creates the first administrator,
+         * then the next pass reads the new account and shows the login prompt. */
         int count = accounts_load(accounts, MAX_ACCOUNTS);
         if (count <= 0) {
             setup();

@@ -1,4 +1,4 @@
-/* GS/OS 64 heartbeat (step 3).
+/* GS/OS 64 heartbeat (Episode 1, step 4).
  * Uses the ARM generic timer, which every 64-bit ARM chip has, so this
  * file works unchanged on QEMU and on the Pi 400. */
 
@@ -14,6 +14,8 @@ static volatile u64 ticks;
 void timer_init(void)
 {
     counter_hz = read_sysreg(cntfrq_el0);
+    /* Divide the hardware counter frequency by 100 to find the number
+     * of counter increments between timer interrupts. */
     interval = counter_hz / TICKS_PER_SECOND;
 
     write_sysreg(cntv_tval_el0, interval);

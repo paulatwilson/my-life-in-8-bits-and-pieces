@@ -24,6 +24,8 @@ endif
 HOSTCC := cc
 QEMU   := qemu-system-aarch64
 
+# The target compiler emits bare-metal ARM64 code. HOSTCC builds mkvol
+# for the computer doing the build, because make runs it to fill the disk.
 INCLUDES := -Ikernel/include -Icommon/include -Ikernel/hal/$(BOARD)
 CFLAGS := --target=aarch64-none-elf -mcpu=cortex-a72 \
           -ffreestanding -fno-builtin -nostdlib -fno-stack-protector \
@@ -94,6 +96,8 @@ $(KERNEL): $(call obj,$(KERNEL_SRCS)) kernel/arch/aarch64/linker.ld
 $(LOADER_ELF): $(call obj,$(LOADER_SRCS)) loader/linker.ld
 	$(LD) -T loader/linker.ld -nostdlib -o $@ $(call obj,$(LOADER_SRCS))
 
+# QEMU starts the loader from a raw flash image. The loader reads the
+# kernel from the disk and uses its ELF headers to place it in memory.
 $(LOADER_BIN): $(LOADER_ELF)
 	$(OBJCOPY) -O binary $< $@
 
@@ -135,6 +139,8 @@ $(DISK): $(KERNEL) $(MKVOL) $(USER_BINS) disk/readme.txt
 	@echo "Disk updated: kernel, init, login, shell, task menu, tidy, $(words $(COMMAND_PROGS)) commands (locked) and the Defrag app"
 	@touch $@
 
+# Use the QEMU virt board. The terminal carries serial input and output.
+# The raw image appears to GS/OS 64 as a modern virtio block device.
 QEMU_FLAGS := -M virt -cpu cortex-a72 -m 512M -nographic \
               -global virtio-mmio.force-legacy=false \
               -drive file=$(DISK),format=raw,if=none,id=hd0 \

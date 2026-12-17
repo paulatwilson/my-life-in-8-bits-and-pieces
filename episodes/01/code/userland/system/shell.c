@@ -30,6 +30,8 @@ static void show_prompt(void)
     gs_get_prefix(prefix, sizeof(prefix));
     usize hl = strlen(home);
 
+    /* The kernel holds the current folder. Display paths inside the
+     * user's home with the shorter Home prefix. */
     const char *shown = prefix;
     char buf[520];
     if (strcmp(prefix, home) == 0) {
@@ -408,6 +410,8 @@ static void remember(const char *line)
 static int split(char *line, char **argv)
 {
     int argc = 0;
+    /* Read and write within the same buffer. Strip quoting as you copy each
+     * word, then point argv at the resulting null-terminated strings. */
     char *in = line, *out = line;
 
     while (*in) {
@@ -542,6 +546,8 @@ static void run(int argc, char **argv)
         printf(C_RED "%s: %s" C_RESET "\n", name, gs_error_text(id));
         return;
     }
+    /* Keep this command in the foreground until it finishes. The shell
+     * displays another prompt once it can take input again. */
     gs_wait(id);
 }
 
@@ -566,6 +572,8 @@ int main(int argc, char **argv)
         show_prompt();
         if (read_line(line) == 0)
             continue;
+        /* Save the original text for the history keys. Splitting the command
+         * modifies the buffer in place. */
         remember(line);
         int n = split(line, args);
         if (n)

@@ -95,6 +95,8 @@ static void number_text(char *out, u64 v)
 
 /* ---- Loading and saving ---- */
 
+/* Each account is a colon-separated line. Parse the text fields and
+ * decode the salt and password hash from hexadecimal into bytes. */
 static bool parse_line(char *line, struct account *a)
 {
     char *field[8];
@@ -151,6 +153,8 @@ int accounts_load(struct account *list, int max)
     return count;
 }
 
+/* Write the private account records first. System/Users is written
+ * separately for commands that only need to look up a user's name. */
 int accounts_save(const struct account *list, int count)
 {
     char path[512];
@@ -285,6 +289,8 @@ u32 accounts_next_uid(const struct account *list, int count)
 
 /* ---- Passwords ---- */
 
+/* Generate a salt for this password and save the derived hash.
+ * Login derives a hash with the same salt and compares the result. */
 void account_set_password(struct account *a, const char *password)
 {
     gs_random(a->salt, sizeof(a->salt));

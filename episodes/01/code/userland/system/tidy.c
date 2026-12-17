@@ -49,6 +49,8 @@ int main(int argc, char **argv)
     for (;;) {
         gs_sleep(TIDY_INTERVAL_MS);
 
+        /* Compare idle ticks with elapsed ticks over the last interval.
+         * Only start a disk pass once the machine has been quiet enough. */
         u64 idle = idle_ticks(), now = gs_uptime();
         u64 span = (now - last_time) / 10;            /* heartbeats */
         u64 percent = span ? (idle - last_idle) * 100 / span : 0;

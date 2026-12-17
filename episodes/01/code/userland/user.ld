@@ -19,6 +19,8 @@ SECTIONS
     } :text
     .rodata : { *(.rodata*) } :text
 
+    /* Start writable data on a new page. The loader can then map code
+     * and data with different permissions. */
     . = ALIGN(4096);
     .data : { *(.data*) } :data
     .bss : {

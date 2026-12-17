@@ -23,6 +23,8 @@ static volatile int focus;            /* task id holding the console, 0 = none *
 void console_poll(void)
 {
     int c;
+    /* Ctrl-T is counted separately so the task menu can wake up without
+     * the shell seeing it as input. Other keys go into the circular buffer. */
     while ((c = hal_console_getc()) >= 0) {
         if (c == GS_KEY_TASK_MENU) {
             hotkey_count++;
@@ -61,6 +63,8 @@ static int take(u8 *out)
     return got;
 }
 
+/* Wait until at least one byte is available to this task. Then return
+ * as many queued bytes as fit so the caller can process them together. */
 i64 console_read(u8 *buf, u64 len)
 {
     if (!len)

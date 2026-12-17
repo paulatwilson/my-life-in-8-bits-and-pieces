@@ -1,4 +1,4 @@
-/* GS/OS 64 memory manager (step 4).
+/* GS/OS 64 memory manager (Episode 1, step 5).
  * Keeps one bit per 4 KB page of RAM: 1 = in use, 0 = free.
  * Pages holding the kernel itself are marked in use at start. */
 
@@ -35,6 +35,8 @@ void pmm_init(void)
     free_pages = total_pages - reserved;
 }
 
+/* Find a consecutive run of free pages. Keep timer interrupts masked
+ * while changing the bitmap so another task cannot claim the same pages. */
 void *page_alloc(usize count)
 {
     u64 flags = irq_save();
@@ -49,6 +51,7 @@ void *page_alloc(usize count)
             free_pages -= count;
             irq_restore(flags);
             void *p = (void *)(ram_base + first * PAGE_SIZE);
+            /* Zero the claimed pages before handing them to their new owner. */
             memset(p, 0, count * PAGE_SIZE);
             return p;
         }

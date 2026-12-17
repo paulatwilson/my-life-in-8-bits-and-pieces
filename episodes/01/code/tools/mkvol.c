@@ -28,6 +28,8 @@
 static int image_fd = -1;
 static struct gsfs fs;
 
+/* On the host, a regular file acts as the disk. Translate the sector
+ * number into a byte offset, then let GSFS work through its normal API. */
 static int file_read(struct block_device *d, u64 sector, u32 count, void *buf)
 {
     (void)d;

@@ -13,6 +13,8 @@ static struct gsfs fs;
 static bool mounted;
 static struct lock fs_lock;
 
+/* GSFS uses scratch buffers shared across filesystem calls. The lock
+ * keeps another task from reusing those buffers mid-operation. */
 struct gsfs *files_lock(void)
 {
     lock_take(&fs_lock);

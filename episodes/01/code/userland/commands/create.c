@@ -17,6 +17,8 @@ int main(int argc, char **argv)
         return 1;
     }
     int status = 0;
+    /* With -t, create files of that type. Without it, create folders.
+     * The kernel applies the permission checks and writes the disk entries. */
     for (int i = first; i < argc; i++) {
         int err = type ? gs_create(argv[i], type) : gs_create_folder(argv[i]);
         if (err) {
