@@ -1,8 +1,8 @@
 # Episode 1 · Building GS/OS 64 from scratch
 
-[Watch Episode 1 on YouTube](https://youtu.be/6ehyRTgadMA) · [View the slides as a PDF](slides.pdf)
+[Watch Episode 1 on YouTube](https://youtu.be/6ehyRTgadMA)
 
-For the animated slides, [download the HTML slideshow](https://github.com/paulatwilson/my-life-in-8-bits-and-pieces/releases/download/ep01-first-boot/slides.html) and open it in your browser. Use the left and right arrow keys to move between slides and advance the diagrams.
+[Download the interactive slideshow](https://github.com/paulatwilson/my-life-in-8-bits-and-pieces/releases/download/ep01-first-boot/slides.html) and open it in your browser. Use the left and right arrow keys to move between slides and advance the diagrams.
 
 [Build and run GS/OS 64 on macOS](code/README.md) · [Browse the Episode 1 snapshot](https://github.com/paulatwilson/my-life-in-8-bits-and-pieces/tree/ep01-first-boot/episodes/01/code)
 
